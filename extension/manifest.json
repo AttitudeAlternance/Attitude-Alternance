@@ -18,5 +18,5 @@
     "128": "icons/icon128.png"
   },
   "permissions": ["activeTab", "scripting", "storage"],
-  "host_permissions": ["https://TONSITE.fr/*"]
+  "host_permissions": ["https://attitude-alternance.vercel.app/*"]
 }
