@@ -33,8 +33,12 @@ export async function POST(request: NextRequest) {
   }
 
   const descriptionParts: string[] = [];
-  if (body.lieu) descriptionParts.push(`Lieu : ${body.lieu}`);
-  if (body.type_contrat) descriptionParts.push(`Contrat : ${body.type_contrat}`);
+  if (body.description) descriptionParts.push(body.description);
+
+  const metaParts: string[] = [];
+  if (body.lieu) metaParts.push(`Lieu : ${body.lieu}`);
+  if (body.type_contrat) metaParts.push(`Contrat : ${body.type_contrat}`);
+  if (metaParts.length) descriptionParts.push(metaParts.join(" — "));
 
   const { error: insertError } = await supabase.from("applications").insert({
     user_id: userData.user.id,
@@ -42,7 +46,7 @@ export async function POST(request: NextRequest) {
     role: body.poste || "",
     offer_url: body.url,
     status: "a_candidater",
-    job_description: descriptionParts.join(" — ") || null,
+    job_description: descriptionParts.join("\n\n") || null,
   });
 
   if (insertError) {
