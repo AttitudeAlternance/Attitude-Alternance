@@ -1,5 +1,3 @@
-import Anthropic from "@anthropic-ai/sdk";
-
 export type ExtractedOffer = {
   poste: string;
   entreprise: string;
@@ -73,21 +71,34 @@ async function extractWithAI(rawText: string): Promise<ExtractedOffer> {
     return EMPTY_OFFER;
   }
 
-  const client = new Anthropic({ apiKey });
-
-  const message = await client.messages.create({
-    model: "claude-3-5-haiku-20241022",
-    max_tokens: 300,
-    messages: [
-      {
-        role: "user",
-        content: `Voici le texte d'une page d'offre d'emploi. Extrait les informations suivantes et réponds UNIQUEMENT avec un objet JSON valide, sans texte autour, avec les clés "poste", "entreprise", "lieu", "type_contrat" (toutes en string, mets une chaine vide si tu ne trouves pas) :\n\n${rawText}`,
-      },
-    ],
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": apiKey,
+      "anthropic-version": "2023-06-01",
+    },
+    body: JSON.stringify({
+      model: "claude-3-5-haiku-20241022",
+      max_tokens: 300,
+      messages: [
+        {
+          role: "user",
+          content: `Voici le texte d'une page d'offre d'emploi. Extrait les informations suivantes et réponds UNIQUEMENT avec un objet JSON valide, sans texte autour, avec les clés "poste", "entreprise", "lieu", "type_contrat" (toutes en string, mets une chaine vide si tu ne trouves pas) :\n\n${rawText}`,
+        },
+      ],
+    }),
   });
 
-  const textBlock = message.content.find((block) => block.type === "text");
-  const raw = textBlock && "text" in textBlock && textBlock.text ? textBlock.text : "{}";
+  if (!response.ok) {
+    return EMPTY_OFFER;
+  }
+
+  const data = await response.json();
+  const textBlock = Array.isArray(data.content)
+    ? data.content.find((block: any) => block.type === "text")
+    : null;
+  const raw = textBlock && typeof textBlock.text === "string" ? textBlock.text : "{}";
 
   try {
     const parsed = JSON.parse(raw);
