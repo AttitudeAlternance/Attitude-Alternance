@@ -1,7 +1,7 @@
 // ===== Configuration =====
 const API_BASE = "https://www.attitude-alternance.fr";
 const SUPABASE_URL = "https://vlnplhjijeijmnkldpwu.supabase.co";
-const SUPABASE_ANON_KEY = "COLLE_ICI_LA_CLE_PUBLISHABLE_SUPABASE";
+const SUPABASE_ANON_KEY = "sb_publishable_yr31vx5G6ToiYRF063YKTw_8dcH0uum";
 
 // ===== Références DOM =====
 const views = {
