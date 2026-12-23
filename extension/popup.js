@@ -1,7 +1,7 @@
 // ===== Configuration =====
 const API_BASE = "https://www.attitude-alternance.fr";
 const SUPABASE_URL = "https://vlnplhjijeijmnkldpwu.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_yr31vx5G6ToiYRF063YKTw_8dcH0uum";
+const SUPABASE_ANON_KEY = "sb_publishable_yr31vx5G6ToiYRF063YKTw_8dcH0...";
 
 // ===== Références DOM =====
 const views = {
@@ -50,6 +50,8 @@ async function login(email, password) {
 }
 
 function extractOfferFromPage() {
+  const rawText = document.body.innerText.replace(/\s+/g, " ").trim().slice(0, 6000);
+
   const ldBlocks = Array.from(
     document.querySelectorAll('script[type="application/ld+json"]')
   );
@@ -62,6 +64,7 @@ function extractOfferFromPage() {
           return {
             kind: "jsonld",
             jsonLd: item,
+            rawText,
             url: location.href,
             pageTitle: document.title,
           };
@@ -70,7 +73,6 @@ function extractOfferFromPage() {
     } catch (e) {}
   }
 
-  const rawText = document.body.innerText.replace(/\s+/g, " ").trim().slice(0, 6000);
   if (!rawText) {
     return null;
   }
@@ -135,6 +137,7 @@ async function callApi(path, body) {
 }
 
 let lastCapture = null;
+let lastDescription = "";
 
 async function runExtraction() {
   showView("loading");
@@ -167,7 +170,7 @@ async function runExtraction() {
     const preview = await callApi("/api/extension/preview", {
       url: capture.url,
       jsonLd: capture.kind === "jsonld" ? capture.jsonLd : undefined,
-      rawText: capture.kind === "text" ? capture.rawText : undefined,
+      rawText: capture.rawText,
     });
     fillPreview(preview);
     showView("preview");
@@ -185,6 +188,7 @@ function fillPreview(data) {
   document.getElementById("fCompany").value = data.entreprise || "";
   document.getElementById("fLocation").value = data.lieu || "";
   document.getElementById("fContract").value = data.type_contrat || "";
+  lastDescription = data.description || "";
 }
 
 document.getElementById("loginBtn").addEventListener("click", async () => {
@@ -220,6 +224,7 @@ document.getElementById("confirmBtn").addEventListener("click", async () => {
     entreprise: document.getElementById("fCompany").value.trim(),
     lieu: document.getElementById("fLocation").value.trim(),
     type_contrat: document.getElementById("fContract").value.trim(),
+    description: lastDescription,
     source: "extension",
   };
 
