@@ -32,15 +32,17 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ message: "Requête invalide." }, { status: 400, headers });
   }
 
-  const { error: insertError } = await supabase.from("candidatures").insert({
+  const descriptionParts: string[] = [];
+  if (body.lieu) descriptionParts.push(`Lieu : ${body.lieu}`);
+  if (body.type_contrat) descriptionParts.push(`Contrat : ${body.type_contrat}`);
+
+  const { error: insertError } = await supabase.from("applications").insert({
     user_id: userData.user.id,
-    lien_original: body.url,
-    poste: body.poste || "",
-    entreprise: body.entreprise || "",
-    lieu: body.lieu || "",
-    type_contrat: body.type_contrat || "",
-    source: "extension",
-    statut_verification: "a_verifier",
+    company: body.entreprise || "",
+    role: body.poste || "",
+    offer_url: body.url,
+    status: "a_candidater",
+    job_description: descriptionParts.join(" — ") || null,
   });
 
   if (insertError) {
